@@ -241,7 +241,7 @@ def condensation(adj, label, count):
 
 
 def topo_sort_kahn(cadj):
-    """Ein-Grad-Abbau (Kahn 1962): Warteschlange der Knoten ohne eingehende Kante, entnehmen und die Kanten ihrer Nachfolger abbauen. Gibt (Reihenfolge, Schritte) zurück, oder (None, Schritte) bei
+    """Ein-Grad-Abbau (Kahn): Warteschlange der Knoten ohne eingehende Kante, entnehmen und die Kanten ihrer Nachfolger abbauen. Gibt (Reihenfolge, Schritte) zurück, oder (None, Schritte) bei
     einem Zyklus (dann bleiben Knoten mit positivem Eingangsgrad übrig)."""
     n = len(cadj)
     indeg = [0] * n

@@ -116,7 +116,7 @@ with st.sidebar:
                                   on_change=store_from_widget, args=("oneway_select",),
                                   help="Anteil der Straßen, die zu Einbahnstraßen in zufälliger Richtung werden; der Rest bleibt in beiden Richtungen befahrbar. 0 % = wie in der BFS-und-DFS-Demo (ungerichtet).")
         nettype = st.radio("Netztyp", options=list(C.NETTYPES), format_func=lambda v: C.NETTYPE_LABELS[v], index=list(C.NETTYPES).index(ss["nettype_select"]), key="nettype_widget",
-                           on_change=store_from_widget, args=("nettype_select",), help="Raster: Straßen nur zwischen Nachbarn. Zufallsgraph: dieselbe Bogenzahl, aber beliebige Paare.")
+                           on_change=store_from_widget, args=("nettype_select",), help="Raster: Straßen nur zwischen Nachbarn. Zufallsgraph: dieselbe Bogenzahl, aber beliebige Paare; der Einbahn-Anteil bestimmt hier nur die Zahl der Bögen.")
         seed = st.number_input("Zufalls-Seed der Instanz", *bounds("seed_input"), value=int(ss["seed_input"]), key="seed_widget", step=1, on_change=store_from_widget, args=("seed_input",))
         st.button("🎲 Neue Instanz generieren", width="stretch", on_click=randomize_seed)
     else:
@@ -164,7 +164,7 @@ if step == 1:
         elif e[0] == "discover":
             st.markdown(f"**Ereignis {ev_k} von {n_events}:** von {names(e[2])} aus wird {names(e[1])} entdeckt.")
         elif e[0] == "back":
-            st.markdown(f"**Ereignis {ev_k} von {n_events}:** Rückwärtskante von {names(e[1])} zu {names(e[2])} (noch auf dem Stapel).")
+            st.markdown(f"**Ereignis {ev_k} von {n_events}:** Bogen von {names(e[1])} zu {names(e[2])}; {names(e[2])} liegt noch auf dem Stapel, deshalb wird low[{names(e[1])}] bei Bedarf gesenkt.")
         else:
             _, u, comp = e
             if comp:
@@ -265,7 +265,7 @@ st.markdown(
 | **Die Kondensation ist immer klein** | Bei sehr vielen Einbahnstraßen hat sie fast so viele Knoten wie das Original (fast jede Kreuzung ihre eigene SCC) - dann bringt die Kondensation wenig. | - |
 | **Einbahnstraßen sind zufällig verteilt** | Hier ein Münzwurf je Straße; eine echte Verkehrsführung plant Einbahnstraßen gezielt (Durchgangsverkehr, Sackgassen). | - |
 | **Elementarschritte zeigen den Aufwand** | Sie zählen Knoten- und Bogenbesuche, keine Rechenzeit. | - |
-| **Synthetische, gerichtete Netze** | Ein gestörtes Raster und ein Zufallsgraph, keine echten Einbahnstraßensysteme. | - |
+| **Synthetische, gerichtete Netze** | Ein Raster mit leicht verschobenen Kreuzungen (keine Straße gesperrt) und ein Zufallsgraph, keine echten Einbahnstraßensysteme. | - |
 """
 )
 
@@ -280,17 +280,16 @@ die **starken Zusammenhangskomponenten (SCC)**.
 **Kosaraju.** Sei $f(v)$ die Abschlusszeit einer Tiefensuche auf $G$. Eine zweite Tiefensuche auf $G^T$ (jede Kante umgedreht), in absteigender Reihenfolge von $f$ gestartet, liefert je Baum genau eine SCC.
 Aufwand $O(n+m)$ für beide Suchen zusammen.
 
-**Tarjan.** Mit Entdeckungszeit $\mathrm{disc}(v)$ und $\mathrm{low}(v)=\min$ aus $\mathrm{disc}$ über Rückwärtskanten zu Knoten auf dem aktuellen SCC-Stapel und $\mathrm{low}$ der Kinder: $u$ ist Wurzel
-seiner SCC genau dann, wenn $\mathrm{low}(u)=\mathrm{disc}(u)$; die SCC besteht aus allen bis dahin auf dem Stapel liegenden Knoten. Aufwand $O(n+m)$, eine einzige Tiefensuche.
+**Tarjan.** Mit Entdeckungszeit $\mathrm{disc}(v)$ und $\mathrm{low}(v)=$ Minimum aus $\mathrm{disc}(v)$, den $\mathrm{disc}$-Werten der Endknoten aller Nicht-Baumbögen aus $v$, soweit diese Endknoten noch auf dem SCC-Stapel liegen (neben Rückwärtsbögen auch Querbögen), und den $\mathrm{low}$-Werten der Kinder: $u$ ist Wurzel
+seiner SCC genau dann, wenn $\mathrm{low}(u)=\mathrm{disc}(u)$; die SCC besteht dann aus $u$ und allen Knoten, die im Stapel über $u$ liegen. Aufwand $O(n+m)$, eine einzige Tiefensuche.
 
 **Kondensation.** $G/\text{SCC}$ hat als Knoten die SCCs, als Kanten die Original-Kanten zwischen verschiedenen SCCs; sie ist immer ein DAG (gerichteter azyklischer Graph).
 
 **Topologische Sortierung.** Eine Reihenfolge $\pi$ der Knoten eines DAG mit $\pi(u)<\pi(v)$ für jede Kante $u\to v$. Kahns Verfahren baut wiederholt Knoten ohne eingehende Kante ab; die umgekehrte
 DFS-Abschlussreihenfolge ist ebenfalls gültig.
 
-**Literatur.** Tarjan, R. E. (1972). *Depth-first search and linear graph algorithms.* SIAM Journal on Computing 1(2), 146-160. Sharir, M. (1981). *A strong-connectivity algorithm and its applications in
-data flow analysis.* Computers & Mathematics with Applications 7(1), 67-72 (Kosarajus Verfahren, unveröffentlicht 1978, wird meist über diese Arbeit zitiert). Kahn, A. B. (1962). *Topological sorting of
-large networks.* Communications of the ACM 5(11), 558-562.
+**Literatur.** J. Erickson, *Algorithms*, Kapitel „Depth-First Search“ (starke Zusammenhangskomponenten, Kondensation, Kosaraju-Sharir, Tarjan, topologische Sortierung). Nach Erickson hat Kosaraju sein Verfahren nie veröffentlicht; Sharir hat es unabhängig wiederentdeckt.
+R. E. Tarjan, *Depth-first search and linear graph algorithms*, SIAM Journal on Computing 1(2), 1972, S. 146-160 (zitiert nach J. M. Schmidt, arXiv 1209.0700).
 
 Implementiert in `scc_algorithm.py` (Kosaraju, Tarjan, naiver Test, Kondensation, topologische Sortierung), `scc_scenario.py` (Instanzen), `scc_evaluation.py` (Kennzahlen, Sweeps).
         """

@@ -1,4 +1,4 @@
-"""Die Instanz dieser Demo: das Straßennetz eines Distributionsraums als gestörtes Raster (wie in der BFS-und-DFS- und der Brücken-Demo), aber jetzt **gerichtet**: ein Anteil der Straßen wird zur
+"""Die Instanz dieser Demo: das Straßennetz eines Distributionsraums als Raster mit leicht verschobenen Kreuzungen (keine Straße gesperrt), aber jetzt **gerichtet**: ein Anteil der Straßen wird zur
 Einbahnstraße in zufälliger Richtung, der Rest bleibt in beiden Richtungen befahrbar (zwei Bögen). Als zweiter Netztyp gibt es einen gerichteten Zufallsgraphen mit derselben Knoten- und Bogenzahl.
 
 Knoten sind von 0 bis n - 1 durchnummeriert (Zeile für Zeile, Knoten 0 liegt unten links); Bögen sind Tripel (u, v, w) mit u -> v (KEINE u < v-Konvention mehr - die Richtung zählt), sortiert nach (u, v)."""

@@ -39,6 +39,8 @@ def test_naive_ratio_grows_with_the_number_of_sccs():
         rows = ev.cost_sweep(Settings(oneway=oneway), (14,))
         ratio = round(rows[0]["naive"] / rows[0]["tarjan"])
         assert ratio == want
+        if oneway == 0.7:
+            assert (rows[0]["kosaraju"], rows[0]["tarjan"], rows[0]["naive"]) == (1338.0, 669.0, 12004.0)   # README-Zeile „Aufwand“ (Median über 5 Instanzen)
 
 
 def test_condensation_over_the_share():
