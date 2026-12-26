@@ -70,6 +70,17 @@ Zwei klassische Verfahren finden die SCCs: **Kosaraju** (zwei Tiefensuchen, einm
 was das kostet, wie schnell eine große Komponente beim Einbahn-Anteil zerfällt und wie die Kondensation aussieht.
 """
 )
+
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/einbahnstrassen-im-netz-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Bei Einbahnstraßen kann man manchen Ort erreichen und kommt trotzdem nicht zurück. Alle Kreuzungen, zwischen denen man hin und auch wieder zurück fahren kann, bilden eine Gruppe, in der Fachsprache eine **starke Zusammenhangskomponente**. Schrumpft man jede Gruppe zu einem Punkt, bleibt ein Netz ohne Kreise übrig: Man kann die Gruppen so hintereinander aufreihen, dass jede Straße zwischen ihnen nach vorn zeigt. Die Demo zeigt, wie zwei Verfahren die Gruppen finden, das eine mit zwei Durchgängen durch das Netz, das andere mit einem. Sie zeigt auch, wie die größte Gruppe schrumpft, wenn mehr Straßen zu Einbahnstraßen werden. Die Netze sind erfunden.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/einbahnstrassen-im-netz-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
 st.caption(
     "Kind der BFS-und-DFS-Demo (drittes Stück der Graphen-und-Netzwerke-Reihe); weitere Stücke der Reihe (alle gebaut): Euler-Touren, Graphfärbung, Zentralität, Robustheit, Kaskaden, kritische Knoten härten, Bandbreite. "
     "Die gerichtete Spannbaum-Demo (Spannbaum-Reihe) streift Einbahn-Trassen und Kreise nur am Rand, ohne Kondensation oder topologische Sortierung selbst zu zeigen."
@@ -272,6 +283,25 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/einbahnstrassen-im-netz-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben ist ein gerichtetes Netz aus Knoten (Kreuzungen) und Bögen (befahrbare Richtungen). Gesucht sind die starken Zusammenhangskomponenten, also die größten Gruppen von Knoten, die sich gegenseitig erreichen, und eine Reihenfolge dieser Gruppen, in der jeder Bogen zwischen ihnen nach vorn zeigt.
+
+| Symbol | Bedeutung |
+|---|---|
+| $V$, $A$ | Menge der Knoten und Menge der Bögen des Netzes |
+| $n$, $m$ | Zahl der Knoten und Zahl der Bögen |
+| $G^T$ | dasselbe Netz mit umgedrehten Bögen |
+| $f(v)$ | Zeitpunkt, zu dem die Tiefensuche den Knoten $v$ fertig abgearbeitet hat |
+| $\mathrm{disc}(v)$ | Zeitpunkt, zu dem die Tiefensuche den Knoten $v$ entdeckt |
+| $\mathrm{low}(v)$ | frühester Entdeckungszeitpunkt, den man von $v$ aus im Suchbaum und über höchstens einen weiteren Bogen zu einem noch offenen Knoten findet |
+| $\pi$ | Reihenfolge der Gruppen (topologische Sortierung) |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/einbahnstrassen-im-netz-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Graph.** $G=(V,A)$ gerichtet, $n=|V|$, $m=|A|$. Zwei Knoten $u,v$ sind **stark zusammenhängend**, wenn ein Weg $u\to v$ und ein Weg $v\to u$ existiert; das ist eine Äquivalenzrelation, ihre Klassen sind
